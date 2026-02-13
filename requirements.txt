@@ -1,0 +1,6 @@
+python-telegram-bot[ext]~=20.8
+easyocr~=1.7
+Pillow~=10.0
+torch~=2.2
+torchvision~=0.17
+SQLAlchemy~=2.0
