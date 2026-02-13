@@ -1,7 +1,9 @@
 import os
 import logging
 import re
-from dataclasses import dataclass, asdict
+import shutil
+from datetime import datetime
+from dataclasses import dataclass
 from typing import List, Optional
 
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
@@ -15,6 +17,8 @@ from telegram.ext import (
     ConversationHandler,
 )
 import easyocr
+
+from src.database import save_ticket
 
 # Configuración de logging
 logging.basicConfig(
@@ -94,17 +98,25 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
 async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
     """Descarga la foto, realiza el OCR y muestra resultados."""
     photo_file = await update.message.photo[-1].get_file()
+    user_id = update.effective_user.id
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    
+    # Crear carpetas si no existen
     os.makedirs("tmp", exist_ok=True)
-    file_path = "tmp/ticket.jpg"
-    await photo_file.download_to_drive(file_path)
+    os.makedirs("tickets", exist_ok=True)
+    
+    # Nombre temporal único
+    tmp_file_path = f"tmp/{user_id}_{timestamp}.jpg"
+    await photo_file.download_to_drive(tmp_file_path)
     
     processing_msg = await update.message.reply_text("🔍 Procesando ticket con OCR...")
     
     try:
-        results = reader.readtext(file_path, detail=0)
+        results = reader.readtext(tmp_file_path, detail=0)
         if results:
             ticket = extract_fields(results)
             context.user_data['current_ticket'] = ticket
+            context.user_data['tmp_image_path'] = tmp_file_path
             
             keyboard = [
                 [InlineKeyboardButton("✏️ Editar Comercio", callback_data="edit_merchant")],
@@ -121,24 +133,55 @@ async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> in
             )
             return WAITING_EDIT_SELECTION
         else:
+            if os.path.exists(tmp_file_path):
+                os.remove(tmp_file_path)
             await update.message.reply_text("❌ No se encontró texto en la imagen. Inténtalo de nuevo.")
             return WAITING_PHOTO
             
     except Exception as e:
         logging.error(f"Error durante el OCR: {e}")
+        if os.path.exists(tmp_file_path):
+            os.remove(tmp_file_path)
         await update.message.reply_text("⚠️ Hubo un error al procesar la imagen.")
         return WAITING_PHOTO
     finally:
         await processing_msg.delete()
 
 async def button_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
-    """Maneja los clics en los botones de edición."""
+    """Maneja los clics en los botones de edición y confirmación."""
     query = update.callback_query
     await query.answer()
     
     data = query.data
     if data == "confirm_ticket":
-        await query.edit_message_text("✅ Ticket confirmado. (Aquí se guardaría en BBDD en el futuro)")
+        ticket = context.user_data.get('current_ticket')
+        tmp_path = context.user_data.get('tmp_image_path')
+        
+        if ticket and tmp_path and os.path.exists(tmp_path):
+            user_id = update.effective_user.id
+            chat_id = update.effective_chat.id
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            final_filename = f"{user_id}_{timestamp}.jpg"
+            final_path = os.path.join("tickets", final_filename)
+            
+            # Mover imagen a carpeta definitiva
+            shutil.move(tmp_path, final_path)
+            
+            # Guardar en BBDD
+            save_ticket(
+                user_id=user_id,
+                chat_id=chat_id,
+                merchant=ticket.merchant,
+                date=ticket.date,
+                total=ticket.total,
+                image_path=final_path,
+                raw_text=ticket.raw_text
+            )
+            
+            await query.edit_message_text(f"✅ Ticket guardado correctamente en la base de datos.\nImagen: `{final_filename}`", parse_mode='Markdown')
+        else:
+            await query.edit_message_text("❌ Hubo un error al guardar el ticket. Es posible que la imagen ya no esté disponible.")
+            
         return WAITING_PHOTO
     
     context.user_data['editing_field'] = data
