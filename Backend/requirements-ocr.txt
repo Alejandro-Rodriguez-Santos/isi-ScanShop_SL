@@ -1,0 +1,6 @@
+flask
+easyocr
+python-dateutil
+pytest
+requests
+Pillow>=10.3.0
