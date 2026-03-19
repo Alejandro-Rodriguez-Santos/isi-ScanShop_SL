@@ -1,0 +1,202 @@
+import os
+import io
+import requests
+from dotenv import load_dotenv
+from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
+from telegram.ext import (
+    ApplicationBuilder,
+    CommandHandler,
+    MessageHandler,
+    filters,
+    ContextTypes,
+    ConversationHandler,
+    CallbackQueryHandler
+)
+
+from db import init_db, save_user, save_ticket
+
+# Load Env Variables
+load_dotenv()
+TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
+OCR_API_URL = os.getenv("OCR_API_URL")
+
+# State Definitions for ConversationHandler
+AWAITING_PHOTO = 1
+AWAITING_ACTION = 2
+EDITING_FIELD = 3
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Send a message when the command /start is issued."""
+    user = update.effective_user
+    save_user(user.id, user.username, user.first_name, user.last_name)
+    
+    await update.message.reply_text(
+        "¡Hola! Soy el bot de ScanShop. Envíame una **foto de un ticket** y extraeré sus datos "
+        "para guardarlos en la base de datos de tu usuario.\n"
+        "Si necesitas ayuda, simplemente envía una foto nítida de tu ticket.",
+        parse_mode="Markdown"
+    )
+    return AWAITING_PHOTO
+
+async def handle_photo(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Receives the photo, sends it to the OCR API and shows the extracted data."""
+    # Tell user we are processing
+    msg = await update.message.reply_text("⏳ Procesando imagen con el OCR, un momento por favor...")
+
+    # Download highest resolution photo
+    photo_file = await update.message.photo[-1].get_file()
+    photo_bytes = await photo_file.download_as_bytearray()
+    
+    # Call the Flask OCR Backend
+    try:
+        response = requests.post(
+            OCR_API_URL, 
+            files={"image": ("ticket.jpg", bytes(photo_bytes), "image/jpeg")}
+        )
+        response.raise_for_status()
+        data = response.json()
+    except Exception as e:
+        await msg.edit_text(f"❌ Error al contactar con la API OCR local.\nDetalle: {e}")
+        return AWAITING_PHOTO
+
+    # Parse JSON
+    if data.get("error"):
+        await msg.edit_text(f"❌ OCR ha devuelto un error: {data['error']}")
+        return AWAITING_PHOTO
+        
+    fields = data.get("fields", {})
+    if not fields:
+        await msg.edit_text("❌ No he podido leer ningún campo del ticket.")
+        return AWAITING_PHOTO
+
+    # Store current data in context
+    context.user_data["ticket_data"] = {
+        "total_amount": fields.get("total_amount"),
+        "ticket_date": fields.get("ticket_date"),
+        "vendor": fields.get("vendor"),
+        "currency": fields.get("currency", "EUR"),
+        "ocr_text": data.get("text", "")
+    }
+    context.user_data["ticket_image"] = bytes(photo_bytes)
+
+    await display_ticket_summary(update, context, msg)
+    return AWAITING_ACTION
+
+async def display_ticket_summary(update: Update, context: ContextTypes.DEFAULT_TYPE, message_obj=None) -> None:
+    """Formats the ticket summary and displays the Inline Keyboard."""
+    t_data = context.user_data.get("ticket_data", {})
+    
+    text = (
+        "✅ **Datos Detectados:**\n\n"
+        f"🏢 **Comercio:** {t_data.get('vendor') or 'No detectado'}\n"
+        f"📅 **Fecha:** {t_data.get('ticket_date') or 'No detectada'}\n"
+        f"💰 **Importe:** {t_data.get('total_amount') or 'No detectado'} {t_data.get('currency', 'EUR')}\n\n"
+        "¿Quieres editar algún campo o confirmar?"
+    )
+    
+    keyboard = [
+        [InlineKeyboardButton("✏️ Comercio", callback_data="edit_vendor"),
+         InlineKeyboardButton("✏️ Fecha", callback_data="edit_date"),
+         InlineKeyboardButton("✏️ Importe", callback_data="edit_amount")],
+        [InlineKeyboardButton("✅ Guardar Ticket", callback_data="save_ticket"),
+         InlineKeyboardButton("❌ Cancelar", callback_data="cancel")]
+    ]
+    reply_markup = InlineKeyboardMarkup(keyboard)
+
+    if message_obj:
+        await message_obj.edit_text(text, reply_markup=reply_markup, parse_mode="Markdown")
+    elif update.callback_query:
+        await update.callback_query.message.edit_text(text, reply_markup=reply_markup, parse_mode="Markdown")
+    else:
+        await update.message.reply_text(text, reply_markup=reply_markup, parse_mode="Markdown")
+
+async def callback_handler(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Handles button presses from the Inline Keyboard."""
+    query = update.callback_query
+    await query.answer()
+    data = query.data
+
+    if data == "save_ticket":
+        user = update.effective_user
+        t_data = context.user_data.get("ticket_data")
+        img_bytes = context.user_data.get("ticket_image")
+        
+        user_internal_id = save_user(user.id, user.username, user.first_name, user.last_name)
+        save_ticket(
+            user_id=user_internal_id,
+            ocr_text=t_data.get("ocr_text", ""),
+            total_amount=t_data.get("total_amount"),
+            currency=t_data.get("currency", "EUR"),
+            ticket_date=t_data.get("ticket_date"),
+            vendor=t_data.get("vendor"),
+            image_bytes=img_bytes
+        )
+        
+        await query.message.edit_text("✅ **Ticket guardado correctamente en la base de datos.**\n\nPuedes enviarme otra foto cuando quieras.", parse_mode="Markdown")
+        context.user_data.clear()
+        return AWAITING_PHOTO
+        
+    elif data == "cancel":
+        await query.message.edit_text("❌ Operación cancelada. Puedes enviarme otra foto del ticket.")
+        context.user_data.clear()
+        return AWAITING_PHOTO
+        
+    elif data.startswith("edit_"):
+        field = data.split("_")[1] # vendor, date, amount
+        context.user_data["editing_field"] = field
+        
+        field_es = {"vendor": "Comercio", "date": "Fecha (ej: 2024-03-10)", "amount": "Importe total (ej: 23.45)"}
+        await query.message.edit_text(f"Por favor, escríbeme el nuevo valor para **{field_es[field]}**:", parse_mode="Markdown")
+        return EDITING_FIELD
+
+async def handle_edit_text(update: Update, context: ContextTypes.DEFAULT_TYPE) -> int:
+    """Catches the text the user sends to replace a field."""
+    new_value = update.message.text
+    field = context.user_data.get("editing_field")
+    t_data = context.user_data.get("ticket_data", {})
+
+    if field == "vendor":
+        t_data["vendor"] = new_value
+    elif field == "date":
+        t_data["ticket_date"] = new_value
+    elif field == "amount":
+        try:
+            # Handle comma to dot standardisation
+            float_val = float(new_value.replace(",", "."))
+            t_data["total_amount"] = float_val
+        except ValueError:
+            await update.message.reply_text("❌ Formato numérico incorrecto. Escribe un número válido (ej. 23.45).")
+            return EDITING_FIELD
+
+    context.user_data["ticket_data"] = t_data
+    # Re-display the summary
+    await display_ticket_summary(update, context)
+    return AWAITING_ACTION
+
+def main():
+    """Start the bot."""
+    init_db() # Ensure tables exist
+    
+    if not TELEGRAM_TOKEN or not OCR_API_URL:
+        print("CRITICAL: TELEGRAM_TOKEN or OCR_API_URL not found in environment.")
+        return
+
+    application = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
+
+    conv_handler = ConversationHandler(
+        entry_points=[CommandHandler("start", start), MessageHandler(filters.PHOTO, handle_photo)],
+        states={
+            AWAITING_PHOTO: [MessageHandler(filters.PHOTO, handle_photo)],
+            AWAITING_ACTION: [CallbackQueryHandler(callback_handler)],
+            EDITING_FIELD: [MessageHandler(filters.TEXT & ~filters.COMMAND, handle_edit_text)],
+        },
+        fallbacks=[CommandHandler("start", start)]
+    )
+
+    application.add_handler(conv_handler)
+
+    print("Telegram Bot Started! Polling...")
+    application.run_polling()
+
+if __name__ == '__main__':
+    main()
