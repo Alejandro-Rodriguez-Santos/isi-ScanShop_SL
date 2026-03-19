@@ -22,6 +22,8 @@
                 <ul>
                     <li><strong>Comercio:</strong> {{ ticket.vendor }}</li>
                     <li><strong>Fecha:</strong> {{ ticket.ticket_date }}</li>
+                    <li><strong>País:</strong> {{ ticket.country or 'No detectado' }}</li>
+                    <li><strong>Ciudad:</strong> {{ ticket.city or 'No detectada' }}</li>
                     <li><strong>Importe Total:</strong> <span class="highlight">{{ ticket.total_amount }} {{ ticket.currency }}</span></li>
                     <li><strong>Escaneado por:</strong> {{ user.first_name }} {{ user.last_name }} (@{{ user.username }})</li>
                     <li><strong>Fecha Escaneo:</strong> {{ ticket.created_at[:10] }}</li>

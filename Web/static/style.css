@@ -69,6 +69,7 @@ h1 {
     font-weight: 600;
     margin-bottom: 0.5rem;
     background: linear-gradient(135deg, #fff, #94a3b8);
+    background-clip: text;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
 }
@@ -76,6 +77,83 @@ h1 {
 header p {
     color: var(--text-secondary);
     font-size: 1.1rem;
+}
+
+/* Filter Bar Styles */
+.filter-bar {
+    padding: 1.5rem;
+    margin-bottom: 2.5rem;
+}
+
+.filter-form {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.5rem;
+    align-items: flex-end;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-width: 150px;
+}
+
+.form-group label {
+    font-size: 0.9rem;
+    color: var(--text-secondary);
+    margin-bottom: 0.5rem;
+}
+
+.filter-form select, .filter-form input {
+    padding: 0.75rem;
+    border-radius: 8px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.2);
+    color: #fff;
+    outline: none;
+    font-size: 0.95rem;
+}
+
+.filter-form select option {
+    background: var(--bg-dark);
+}
+
+.filter-form input::placeholder {
+    color: rgba(255, 255, 255, 0.3);
+}
+
+.btn-group {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 1rem;
+    flex: auto;
+}
+
+.btn-filter {
+    background: linear-gradient(135deg, var(--accent-glow), var(--accent-secondary));
+    color: white;
+    border: none;
+    padding: 0.8rem 1.5rem;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.btn-filter:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.4);
+}
+
+.btn-clear {
+    color: #fca5a5;
+    text-decoration: none;
+    font-size: 0.9rem;
+}
+.btn-clear:hover {
+    text-decoration: underline;
 }
 
 /* Grid Layout */

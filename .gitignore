@@ -20,3 +20,4 @@ server.pid
 # Archivos de sistema operativo (macOS, Windows...)
 .DS_Store
 Thumbs.db
+walkthrough.md

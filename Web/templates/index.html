@@ -20,6 +20,46 @@
             <div class="alert alert-error">{{ error }}</div>
         {% endif %}
 
+        <!-- Panel de Filtros -->
+        <div class="filter-bar glass-card">
+            <form action="/" method="GET" class="filter-form">
+                <div class="form-group">
+                    <label for="date_filter">Fecha del Ticket</label>
+                    <select name="date_filter" id="date_filter">
+                        <option value="all" {% if filters.date_filter == 'all' %}selected{% endif %}>Todos</option>
+                        <option value="this_week" {% if filters.date_filter == 'this_week' %}selected{% endif %}>Esta semana</option>
+                        <option value="this_month" {% if filters.date_filter == 'this_month' %}selected{% endif %}>Este mes</option>
+                        <option value="this_year" {% if filters.date_filter == 'this_year' %}selected{% endif %}>Este año</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="min_price">Precio Min (€)</label>
+                    <input type="number" step="0.01" name="min_price" id="min_price" placeholder="Ej: 10" value="{{ filters.min_price }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="max_price">Precio Max (€)</label>
+                    <input type="number" step="0.01" name="max_price" id="max_price" placeholder="Ej: 150" value="{{ filters.max_price }}">
+                </div>
+                
+                <div class="form-group">
+                    <label for="sort_by">Ordenar Por</label>
+                    <select name="sort_by" id="sort_by">
+                        <option value="date_desc" {% if filters.sort_by == 'date_desc' %}selected{% endif %}>Más recientes primero</option>
+                        <option value="date_asc" {% if filters.sort_by == 'date_asc' %}selected{% endif %}>Más antiguos primero</option>
+                        <option value="price_desc" {% if filters.sort_by == 'price_desc' %}selected{% endif %}>Mayor importe primero</option>
+                        <option value="price_asc" {% if filters.sort_by == 'price_asc' %}selected{% endif %}>Menor importe primero</option>
+                    </select>
+                </div>
+
+                <div class="form-group btn-group">
+                    <button type="submit" class="btn-filter">Aplicar Filtros</button>
+                    <a href="/" class="btn-clear text-sm">Limpiar</a>
+                </div>
+            </form>
+        </div>
+
         <div class="ticket-grid">
             {% for ticket in tickets %}
             <a href="/ticket/{{ ticket.id }}" class="ticket-card">
@@ -29,6 +69,7 @@
                 </div>
                 <div class="ticket-body">
                     <p class="date">📅 {{ ticket.ticket_date }}</p>
+                    <p class="location">🌍 {{ ticket.city or 'Desconocida' }}, {{ ticket.country or 'Desconocido' }}</p>
                     <p class="amount">💰 {{ '{:,.2f}'.format(ticket.total_amount).replace(',', 'X').replace('.', ',').replace('X', '.') }} {{ ticket.currency }}</p>
                 </div>
             </a>

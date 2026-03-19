@@ -35,6 +35,15 @@ def init_db():
         )
     ''')
     
+    # Safe alteration for new schema (adding city and country)
+    cursor.execute("PRAGMA table_info(tickets)")
+    columns = [col[1] for col in cursor.fetchall()]
+    
+    if 'country' not in columns:
+        cursor.execute("ALTER TABLE tickets ADD COLUMN country TEXT NULL")
+    if 'city' not in columns:
+        cursor.execute("ALTER TABLE tickets ADD COLUMN city TEXT NULL")
+    
     conn.commit()
     conn.close()
 
@@ -64,7 +73,7 @@ def save_user(telegram_user_id, username, first_name, last_name):
     conn.close()
     return user_id
 
-def save_ticket(user_id, ocr_text, total_amount, currency, ticket_date, vendor, image_bytes):
+def save_ticket(user_id, ocr_text, total_amount, currency, ticket_date, vendor, image_bytes, country=None, city=None):
     """Saves a finalized ticket to the database."""
     conn = sqlite3.connect(DB_NAME)
     cursor = conn.cursor()
@@ -73,9 +82,9 @@ def save_ticket(user_id, ocr_text, total_amount, currency, ticket_date, vendor, 
     
     cursor.execute('''
         INSERT INTO tickets 
-        (user_id, ocr_text, total_amount, currency, ticket_date, vendor, image, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    ''', (user_id, ocr_text, total_amount, currency, ticket_date, vendor, image_bytes, now, now))
+        (user_id, ocr_text, total_amount, currency, ticket_date, vendor, image, created_at, updated_at, country, city)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ''', (user_id, ocr_text, total_amount, currency, ticket_date, vendor, image_bytes, now, now, country, city))
     
     conn.commit()
     conn.close()
