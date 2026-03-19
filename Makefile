@@ -1,12 +1,13 @@
-.PHONY: help setup test run-api run-bot run-all clean
+.PHONY: help setup test run-api run-bot run-web run-all clean
 
 help:
 	@echo "Objetivos globales disponibles:"
-	@echo "  setup     - Inicializa los entornos virtuales para la API y el Bot."
+	@echo "  setup     - Inicializa los entornos virtuales (API, Bot, Web)."
 	@echo "  test      - Ejecuta los tests de la API OCR."
 	@echo "  run-api   - Levanta solo la API OCR."
 	@echo "  run-bot   - Levanta solo el Bot de Telegram."
-	@echo "  run-all   - Levanta tanto la API OCR como el Bot simultáneamente."
+	@echo "  run-web   - Levanta solo el Dashboard Web Localhost."
+	@echo "  run-all   - Levanta TODO simultáneamente (OCR + Bot + Web)."
 	@echo "  clean     - Borra los entornos y cachés de todo el proyecto."
 
 setup:
@@ -14,6 +15,8 @@ setup:
 	$(MAKE) -C Backend setup
 	@echo "\n=== Configurando Bot de Telegram ==="
 	$(MAKE) -C Bot setup
+	@echo "\n=== Configurando Web Dashboard ==="
+	$(MAKE) -C Web setup
 
 test:
 	@echo "\n=== Ejecutando tests de integración ==="
@@ -28,14 +31,20 @@ run-bot:
 	@echo "\n=== Levantando Bot de Telegram ==="
 	$(MAKE) -C Bot run
 
-# Usa -j 2 para ejecutar dos comandos en paralelo en la misma terminal
+run-web:
+	@echo "\n=== Levantando Web Dashboard ==="
+	$(MAKE) -C Web run
+
+# Usa -j 3 para ejecutar tres comandos en paralelo en la misma terminal
 run-all:
-	@echo "\n=== Levantando todo (OCR + Bot) ==="
-	@echo "Usa Ctrl+C para apagar ambos servidores."
-	$(MAKE) -j 2 run-api run-bot
+	@echo "\n=== Levantando todo (OCR + Bot + Web) ==="
+	@echo "Usa Ctrl+C para apagar los servidores."
+	$(MAKE) -j 3 run-api run-bot run-web
 
 clean:
 	@echo "\n=== Limpiando Backend ==="
 	$(MAKE) -C Backend clean
 	@echo "\n=== Limpiando Bot ==="
 	$(MAKE) -C Bot clean
+	@echo "\n=== Limpiando Web ==="
+	$(MAKE) -C Web clean

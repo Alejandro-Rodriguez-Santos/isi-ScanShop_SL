@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ScanShop Dashboard</title>
+    <meta name="description" content="Dashboard visual para los tickets capturados en la app">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-orbs"></div>
+    <div class="container glass-panel">
+        <header>
+            <h1>ScanShop Dashboard</h1>
+            <p>Tus tickets recientes analizados mediante OCR</p>
+        </header>
+
+        {% if error %}
+            <div class="alert alert-error">{{ error }}</div>
+        {% endif %}
+
+        <div class="ticket-grid">
+            {% for ticket in tickets %}
+            <a href="/ticket/{{ ticket.id }}" class="ticket-card">
+                <div class="ticket-header">
+                    <span class="vendor-name">{{ ticket.vendor }}</span>
+                    <span class="user-badge">{{ ticket.first_name }}</span>
+                </div>
+                <div class="ticket-body">
+                    <p class="date">📅 {{ ticket.ticket_date }}</p>
+                    <p class="amount">💰 {{ '{:,.2f}'.format(ticket.total_amount).replace(',', 'X').replace('.', ',').replace('X', '.') }} {{ ticket.currency }}</p>
+                </div>
+            </a>
+            {% else %}
+               {% if not error %}<p class="empty-state">No hay tickets disponibles. Escanea uno en Telegram.</p>{% endif %}
+            {% endfor %}
+        </div>
+    </div>
+</body>
+</html>
