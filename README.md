@@ -1,4 +1,8 @@
-# 🛒 ScanShop: Asistente Inteligente de Gastos y OCR
+# Sprint 2 Iintegración de Sistemas Informáticos
+# Integrantes: DENÍS ALBERCA GARCÍA, ALEJANDRO RODRÍGUEZ SANTOS, RAFAEL GARCÍA SÁNCHEZ
+
+
+# ScanShop: Asistente Inteligente de Gastos y OCR
 
 ScanShop es un sistema completo de gestión de gastos diseñado en torno a un **Bot interactivo de Telegram**. Su objetivo principal es recibir fotografías de tus recibos o tickets de compra, extraer automáticamente métricas vitales (fecha, importe total y comercio) usando un motor **OCR avanzado**, y almacenarlo todo en una base de datos local SQLite manteniendo siempre copias de las imágenes de respaldo.
 
@@ -41,9 +45,11 @@ Con los servidores activos, la aplicación Web se sirve mediante tu propio orden
 Aquí observarás un sistema filtrado acristalado donde podrás recuperar el histórico gráfico de cada ticket junto a sus metadatos sin compresión, aplicando filtros como *Búsquedas Este Año*, u ordenanzas *Asignando Mayor a Menor coste*.
 
 ---
-
 ### Limpieza de Memoria y Reseteo
 En cualquier momento puedes borrar las librerías cacheadas pesadas sin alterar tus registros privados lanzando el comando final de utilidad:
 ```bash
 make clean
 ```
+
+### Anotaciones adicionales
+Al hacer make setup, se descarga todo el OCR, por lo tanto la duración de la descarga no es instantánea y es normal que descarga se demora unos minutos.
