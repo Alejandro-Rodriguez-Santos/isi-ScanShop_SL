@@ -1,4 +1,4 @@
-# Sprint 2 Iintegración de Sistemas Informáticos
+# Sprint 2 Integración de Sistemas Informáticos
 # Integrantes: DENÍS ALBERCA GARCÍA, ALEJANDRO RODRÍGUEZ SANTOS, RAFAEL GARCÍA SÁNCHEZ
 
 
