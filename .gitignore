@@ -2,6 +2,8 @@
 venv/
 env/
 .env
+*.env*
+*.env.*
 
 # Archivos compilados y de caché
 __pycache__/
