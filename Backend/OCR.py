@@ -10,6 +10,7 @@ app = Flask(__name__)
 # gpu=False assumes CPU environments
 print("Initializing EasyOCR reader. This might take a moment...")
 reader = easyocr.Reader(['es'], gpu=False)
+# reader = easyocr.Reader(['es'], gpu=False)
 print("EasyOCR reader ready!")
 
 @app.route('/ocr', methods=['POST'])
