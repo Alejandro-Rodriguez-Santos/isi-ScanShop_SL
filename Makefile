@@ -1,4 +1,6 @@
-.PHONY: help setup test run-api run-bot run-web run-all clean
+.PHONY: help setup test run-api run-bot run-web run-all clean check-pyenv
+
+PYTHON_VERSION = 3.12
 
 help:
 	@echo "Objetivos globales disponibles:"
@@ -10,7 +12,18 @@ help:
 	@echo "  run-all   - Levanta TODO simultáneamente (OCR + Bot + Web)."
 	@echo "  clean     - Borra los entornos y cachés de todo el proyecto."
 
-setup:
+check-pyenv:
+	@if ! command -v pyenv &> /dev/null; then \
+		echo "Instalando pyenv..."; \
+		curl https://pyenv.run | bash; \
+	fi
+	@if ! pyenv versions | grep -q $(PYTHON_VERSION); then \
+		echo "Instalando Python $(PYTHON_VERSION)..."; \
+		pyenv install $(PYTHON_VERSION); \
+	fi
+	@echo "3.12" > .python-version
+
+setup: check-pyenv
 	@echo "\n=== Configurando Backend (API OCR) ==="
 	$(MAKE) -C Backend setup
 	@echo "\n=== Configurando Bot de Telegram ==="

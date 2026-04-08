@@ -1,6 +1,6 @@
-flask
-easyocr
-python-dateutil
-pytest
-requests
+flask==3.0.3
+easyocr==1.7.1
+python-dateutil==2.8.2
+pytest==8.0.0
+requests==2.31.0
 Pillow>=10.3.0

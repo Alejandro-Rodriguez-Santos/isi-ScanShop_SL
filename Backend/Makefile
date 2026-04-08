@@ -17,7 +17,7 @@ help:
 # Se encarga de sortear el problema de python3-venv si la libreria de OS pip no está instalada.
 $(VENV)/bin/activate: requirements-ocr.txt
 	@echo "Creando entorno virtual..."
-	python3 -m venv $(VENV) || (python3 -m venv --without-pip $(VENV) && curl -sS https://bootstrap.pypa.io/get-pip.py | $(VENV)/bin/python3)
+	pyenv exec python3.12 -m venv $(VENV) || (pyenv exec python3.12 -m venv --without-pip $(VENV) && curl -sS https://bootstrap.pypa.io/get-pip.py | $(VENV)/bin/python3)
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements-ocr.txt
 	@touch $(VENV)/bin/activate

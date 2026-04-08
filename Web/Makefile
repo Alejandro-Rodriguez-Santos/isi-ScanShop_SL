@@ -12,7 +12,7 @@ help:
 
 $(VENV)/bin/activate: requirements-web.txt
 	@echo "Creando entorno virtual para la Web..."
-	python3 -m venv $(VENV) || (python3 -m venv --without-pip $(VENV) && curl -sS https://bootstrap.pypa.io/get-pip.py | $(VENV)/bin/python3)
+	pyenv exec python3.12 -m venv $(VENV) || (pyenv exec python3.12 -m venv --without-pip $(VENV) && curl -sS https://bootstrap.pypa.io/get-pip.py | $(VENV)/bin/python3)
 	$(PIP) install --upgrade pip
 	$(PIP) install -r requirements-web.txt
 	@touch $(VENV)/bin/activate
