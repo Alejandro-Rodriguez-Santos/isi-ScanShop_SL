@@ -46,12 +46,12 @@ def extract_fields(text_lines: List[str]) -> Dict[str, Any]:
     # Buscamos palabras clave como "TOTAL", "IMPORTE" seguidas de un número (con coma o punto decimal)
     # Ejemplo: TOTAL 23,45 o IMPORTE: 23.45 €
     total_regexes = [
-        r"(?i)(?:total|importe|suma|subtotal|base imponible)\s*[:]?\s*(\d+[.,]\d{2})\s*[€$£]?",
-        r"(?i)total\s+a\s+pagar\s*[:]?\s*(\d+[.,]\d{2})\s*[€$£]?",
+        r"(?i)(?:total|importe|suma|subtotal|base imponible)\s*[:;]?\s*(\d+[.,]\d{2})\s*[€$£]?",
+        r"(?i)total\s+a\s+pagar\s*[:;]?\s*(\d+[.,]\d{2})\s*[€$£]?",
         r"(?i)(?:total|importe|suma|subtotal)\s+(\d+[.,]\d{2})",
     ]
 
-    total_line_regex = r"(?i)total|importe|suma|subtotal"
+    total_line_regex = r"(?i)\btotal\b|importe|suma|subtotal"
 
     pay_words = [
         "entregado",
@@ -68,11 +68,8 @@ def extract_fields(text_lines: List[str]) -> Dict[str, Any]:
         "devolucion",
     ]
 
-    # Si no encontramos "TOTAL", la mayor cantidad suele ser el total (esto es heurístico, podría fallar si hay importes pagados)
     all_amounts = []
     amount_regex = r"\b(\d+[.,]\d{2})\b"
-
-    total_line_regex = r"(?i)total|importe|suma|subtotal"
 
     for i, line in enumerate(text_lines):
         line_lower = line.lower()
@@ -109,15 +106,23 @@ def extract_fields(text_lines: List[str]) -> Dict[str, Any]:
 
         if not fields["total_amount"]:
             has_total_keyword = re.search(total_line_regex, line)
-            if has_total_keyword and i + 1 < len(text_lines):
-                next_line = text_lines[i + 1]
-                amount_match = re.search(r"(\d+[.,]\d{2})", next_line)
-                if amount_match:
-                    amount_str = amount_match.group(1).replace(",", ".")
+            if has_total_keyword:
+                current_line_amount = re.search(r"(\d+[.,]\d{2})", line)
+                if current_line_amount:
+                    amount_str = current_line_amount.group(1).replace(",", ".")
                     fields["total_amount"] = float(amount_str)
                     logger.info(
-                        f"Total detectado (siguiente línea): {fields['total_amount']}"
+                        f"Total detectado (misma línea): {fields['total_amount']}"
                     )
+                elif i + 1 < len(text_lines):
+                    next_line = text_lines[i + 1]
+                    amount_match = re.search(r"(\d+[.,]\d{2})", next_line)
+                    if amount_match:
+                        amount_str = amount_match.group(1).replace(",", ".")
+                        fields["total_amount"] = float(amount_str)
+                        logger.info(
+                            f"Total detectado (siguiente línea): {fields['total_amount']}"
+                        )
 
         matches_amount = re.findall(amount_regex, line)
         for m in matches_amount:
