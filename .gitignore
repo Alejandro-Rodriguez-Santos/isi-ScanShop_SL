@@ -1,0 +1,25 @@
+# Entornos virtuales Python
+venv/
+env/
+.env
+*.env*
+*.env.*
+
+# Archivos compilados y de caché
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Bases de datos locales
+*.sqlite
+*.db
+
+# Archivos temporales generados por el Makefile y los tests
+test_receipt.jpg
+curl_result.json
+server.pid
+
+# Archivos de sistema operativo (macOS, Windows...)
+.DS_Store
+Thumbs.db
+walkthrough.md

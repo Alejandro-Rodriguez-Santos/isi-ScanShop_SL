@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle del Ticket - ScanShop</title>
+    <meta name="description" content="Detalles del ticket escaneado con OCR">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="background-orbs"></div>
+    <div class="container glass-panel">
+        <header class="detail-header">
+            <a href="/" class="btn-back">← Volver al Dashboard</a>
+            <h1>Ticket: {{ ticket.vendor }}</h1>
+        </header>
+        
+        <div class="detail-grid">
+            <div class="infobox glass-card text-details">
+                <h3>Información Extraída</h3>
+                <ul>
+                    <li><strong>Comercio:</strong> {{ ticket.vendor }}</li>
+                    <li><strong>Fecha:</strong> {{ ticket.ticket_date }}</li>
+                    <li><strong>País:</strong> {{ ticket.country or 'No detectado' }}</li>
+                    <li><strong>Ciudad:</strong> {{ ticket.city or 'No detectada' }}</li>
+                    <li><strong>Importe Total:</strong> <span class="highlight">{{ ticket.total_amount }} {{ ticket.currency }}</span></li>
+                    <li><strong>Escaneado por:</strong> {{ user.first_name }} {{ user.last_name }} (@{{ user.username }})</li>
+                    <li><strong>Fecha Escaneo:</strong> {{ ticket.created_at[:10] }}</li>
+                </ul>
+                
+                <h3>Texto RAW Completo</h3>
+                <pre class="raw-text">{{ ticket.ocr_text }}</pre>
+            </div>
+            
+            <div class="infobox glass-card image-details">
+                <h3>Imagen Original</h3>
+                <div class="image-wrapper">
+                    <img src="/image/{{ ticket.id }}" alt="Imagen original del ticket de {{ ticket.vendor }}">
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
