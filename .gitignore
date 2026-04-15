@@ -12,8 +12,8 @@ __pycache__/
 
 # Bases de datos locales
 # *.sqlite
-scanshop.db (ignorar la BBDD real)
-# NOTA: test_scanshop.db está permitida para desarrollo/testing
+# (ignorar la BBDD real)
+scanshop.db
 
 # Archivos temporales generados por el Makefile y los tests
 test_receipt.jpg
