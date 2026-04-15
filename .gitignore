@@ -14,6 +14,10 @@ __pycache__/
 # *.sqlite
 # (ignorar la BBDD real)
 scanshop.db
+Bot/scanshop.db
+
+# Configuración local (sensible)
+config.ini
 
 # Archivos temporales generados por el Makefile y los tests
 test_receipt.jpg

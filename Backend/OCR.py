@@ -1,8 +1,12 @@
 import os
 import io
+import configparser
 from flask import Flask, request, jsonify
 import easyocr
 from ocr_parser import parse_ocr_text
+
+config = configparser.ConfigParser()
+config.read(os.path.join(os.path.dirname(__file__), "..", "config.ini"))
 
 app = Flask(__name__)
 
@@ -73,5 +77,6 @@ def process_ocr():
 
 
 if __name__ == "__main__":
-    # Run the Flask API on port 5000
-    app.run(host="0.0.0.0", port=5000, debug=True)
+    host = config.get("backend", "host", fallback="0.0.0.0")
+    port = config.getint("backend", "port", fallback=5000)
+    app.run(host=host, port=port, debug=True)

@@ -1,7 +1,11 @@
+import os
 import sqlite3
 import datetime
+import configparser
 
-DB_NAME = "scanshop.db"
+config = configparser.ConfigParser()
+config.read(os.path.join(os.path.dirname(__file__), "..", "config.ini"))
+DB_NAME = os.path.expanduser(config["paths"]["db_path"])
 
 def init_db():
     conn = sqlite3.connect(DB_NAME)
