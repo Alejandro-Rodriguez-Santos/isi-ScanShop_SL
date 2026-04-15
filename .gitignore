@@ -11,8 +11,9 @@ __pycache__/
 .pytest_cache/
 
 # Bases de datos locales
-*.sqlite
-*.db
+# *.sqlite
+scanshop.db (ignorar la BBDD real)
+# NOTA: test_scanshop.db está permitida para desarrollo/testing
 
 # Archivos temporales generados por el Makefile y los tests
 test_receipt.jpg
@@ -23,3 +24,4 @@ server.pid
 .DS_Store
 Thumbs.db
 walkthrough.md
+/Bot/scanshop.db

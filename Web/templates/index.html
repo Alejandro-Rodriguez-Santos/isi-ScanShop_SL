@@ -70,7 +70,7 @@
                 <div class="ticket-body">
                     <p class="date">📅 {{ ticket.ticket_date }}</p>
                     <p class="location">🌍 {{ ticket.city or 'Desconocida' }}, {{ ticket.country or 'Desconocido' }}</p>
-                    <p class="amount">💰 {{ '{:,.2f}'.format(ticket.total_amount).replace(',', 'X').replace('.', ',').replace('X', '.') }} {{ ticket.currency }}</p>
+                    <p class="amount">💰 {{ '{:,.2f}'.format(ticket.total_amount).replace(',', 'X').replace('.', ',').replace('X', '.') if ticket.total_amount else 'N/A' }} {{ ticket.currency or '' }}</p>
                 </div>
             </a>
             {% else %}
