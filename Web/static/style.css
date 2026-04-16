@@ -327,3 +327,70 @@ ul li strong {
         grid-template-columns: 1fr;
     }
 }
+
+.custom-query-header {
+    margin-bottom: 1rem;
+}
+
+.custom-query-header h2 {
+    font-size: 1.4rem;
+    margin-bottom: 0.35rem;
+    color: #fff;
+}
+
+.custom-query-header p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+}
+
+.custom-query-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+}
+
+.full-width {
+    width: 100%;
+}
+
+.custom-query-form textarea {
+    width: 100%;
+    padding: 1rem;
+    border-radius: 10px;
+    border: 1px solid var(--glass-border);
+    background: rgba(0, 0, 0, 0.2);
+    color: #fff;
+    outline: none;
+    font-size: 0.95rem;
+    resize: vertical;
+}
+
+.custom-query-info {
+    margin-top: 1rem;
+    padding: 1rem;
+    border-radius: 12px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--glass-border);
+}
+
+.custom-query-info pre {
+    margin-top: 0.75rem;
+    white-space: pre-wrap;
+    word-break: break-word;
+}
+
+.results-table-wrapper {
+    overflow-x: auto;
+    margin-top: 1rem;
+}
+
+.results-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.results-table th,
+.results-table td {
+    padding: 0.8rem;
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}

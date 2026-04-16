@@ -60,6 +60,73 @@
             </form>
         </div>
 
+        <div class="filter-bar glass-card">
+            <div class="custom-query-header">
+                <h2>Consulta personalizada</h2>
+                <p>Escribe en lenguaje natural lo que quieres consultar en la base de datos.</p>
+            </div>
+
+        <form action="/consulta-personalizada" method="POST" class="custom-query-form">
+            <div class="form-group full-width">
+                <label for="consulta_personalizada">Tu consulta</label>
+                <textarea
+                    name="consulta_personalizada"
+                    id="consulta_personalizada"
+                    rows="4"
+                    placeholder="Ej: Muéstrame los 5 tickets más caros de Mercadona"
+                >{{ custom_query or '' }}</textarea>
+            </div>
+
+            <div class="form-group btn-group">
+                <button type="submit" class="btn-filter">Consulta Personalizada</button>
+            </div>
+        </form>
+
+        {% if custom_query %}
+            <div class="custom-query-info">
+                <p><strong>Consulta del usuario:</strong> {{ custom_query }}</p>
+            </div>
+        {% endif %}
+
+        {% if generated_sql %}
+            <div class="custom-query-info">
+                <p><strong>SQL generada:</strong></p>
+                <pre>{{ generated_sql }}</pre>
+            </div>
+        {% endif %}
+
+        {% if custom_result is not none %}
+            <div class="custom-results">
+                <h3>Resultado de la consulta</h3>
+
+                {% if custom_result %}
+                    <div class="results-table-wrapper">
+                        <table class="results-table">
+                            <thead>
+                                <tr>
+                                    {% for column in custom_columns %}
+                                        <th>{{ column }}</th>
+                                    {% endfor %}
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for row in custom_result %}
+                                    <tr>
+                                        {% for column in custom_columns %}
+                                            <td>{{ row[column] }}</td>
+                                        {% endfor %}
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="empty-state">La consulta no devolvió resultados.</p>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+
         <div class="ticket-grid">
             {% for ticket in tickets %}
             <a href="/ticket/{{ ticket.id }}" class="ticket-card">
