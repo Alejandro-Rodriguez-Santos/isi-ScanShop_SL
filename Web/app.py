@@ -69,11 +69,125 @@ Consulta:
 
 
 # --- IA ---
+def extract_sql_from_text(content: str) -> str:
+    content = content.strip()
+
+    if content.startswith("```"):
+        content = (
+            content.replace("```json", "")
+            .replace("```sql", "")
+            .replace("```", "")
+            .strip()
+        )
+
+    try:
+        parsed = json.loads(content)
+        if isinstance(parsed, dict):
+            return parsed.get("sql", "").strip()
+    except json.JSONDecodeError:
+        pass
+
+    return content.strip()
+
+
+def call_openai(prompt: str, api_key: str, base_url: str, model: str) -> str:
+    headers = {
+        "Authorization": f"Bearer {api_key}",
+        "Content-Type": "application/json",
+    }
+
+    payload = {
+        "model": model,
+        "messages": [
+            {"role": "system", "content": "Generas SQL segura para SQLite y respondes solo JSON."},
+            {"role": "user", "content": prompt},
+        ],
+        "temperature": 0,
+    }
+
+    response = requests.post(base_url, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()
+    data = response.json()
+
+    try:
+        content = data["choices"][0]["message"]["content"]
+    except Exception as exc:
+        raise ValueError(f"Respuesta inesperada de OpenAI: {data}") from exc
+
+    return extract_sql_from_text(content)
+
+
+def call_gemini(prompt: str, api_key: str, base_url: str, model: str) -> str:
+    url = f"{base_url}/models/{model}:generateContent?key={api_key}"
+
+    headers = {
+        "Content-Type": "application/json",
+    }
+
+    payload = {
+        "contents": [
+            {
+                "parts": [
+                    {"text": prompt}
+                ]
+            }
+        ],
+        "generationConfig": {
+            "temperature": 0
+        }
+    }
+
+    response = requests.post(url, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()
+    data = response.json()
+
+    try:
+        content = data["candidates"][0]["content"]["parts"][0]["text"]
+    except Exception as exc:
+        raise ValueError(f"Respuesta inesperada de Gemini: {data}") from exc
+
+    return extract_sql_from_text(content)
+
+
+def call_claude(prompt: str, api_key: str, base_url: str, model: str) -> str:
+    headers = {
+        "x-api-key": api_key,
+        "anthropic-version": "2023-06-01",
+        "content-type": "application/json",
+    }
+
+    payload = {
+        "model": model,
+        "max_tokens": 800,
+        "temperature": 0,
+        "system": "Generas SQL segura para SQLite y respondes solo JSON.",
+        "messages": [
+            {"role": "user", "content": prompt}
+        ],
+    }
+
+    response = requests.post(base_url, headers=headers, json=payload, timeout=30)
+    response.raise_for_status()
+    data = response.json()
+
+    try:
+        blocks = data["content"]
+        text_blocks = [b["text"] for b in blocks if b.get("type") == "text"]
+        content = "\n".join(text_blocks).strip()
+    except Exception as exc:
+        raise ValueError(f"Respuesta inesperada de Claude: {data}") from exc
+
+    return extract_sql_from_text(content)
+
+
 def call_ai_for_sql(user_query: str) -> str:
+    provider = os.getenv("LLM_PROVIDER", "").strip().lower()
     api_key = os.getenv("LLM_API_KEY", "").strip()
     base_url = os.getenv("LLM_BASE_URL", "").strip()
     model = os.getenv("LLM_MODEL", "").strip()
 
+    if not provider:
+        raise ValueError("Falta LLM_PROVIDER en el .env")
     if not api_key:
         raise ValueError("Falta LLM_API_KEY en el .env")
     if not base_url:
@@ -83,59 +197,46 @@ def call_ai_for_sql(user_query: str) -> str:
 
     prompt = build_nl_to_sql_prompt(user_query)
 
-    payload = {
-        "model": model,
-        "messages": [
-            {"role": "system", "content": "Generas SQL segura para SQLite."},
-            {"role": "user", "content": prompt}
-        ],
-        "temperature": 0
-    }
+    if provider == "openai":
+        return call_openai(prompt, api_key, base_url, model)
 
-    headers = {
-        "Authorization": f"Bearer {api_key}",
-        "Content-Type": "application/json"
-    }
+    if provider == "gemini":
+        return call_gemini(prompt, api_key, base_url, model)
 
-    response = requests.post(base_url, headers=headers, json=payload, timeout=30)
-    response.raise_for_status()
+    if provider == "claude":
+        return call_claude(prompt, api_key, base_url, model)
 
-    data = response.json()
-
-    try:
-        content = data["choices"][0]["message"]["content"].strip()
-    except Exception:
-        raise ValueError(f"Respuesta IA inesperada: {data}")
-
-    # limpieza
-    if content.startswith("```"):
-        content = content.replace("```json", "").replace("```", "").strip()
-
-    parsed = json.loads(content)
-    return parsed.get("sql", "").strip()
+    raise ValueError(f"Proveedor no soportado: {provider}")
 
 
-# --- VALIDACIÓN ---
 def validate_sql(sql: str):
     sql_clean = sql.strip().lower()
 
     if not sql_clean:
-        return False, "SQL vacía"
+        return False, "La IA no devolvió ninguna consulta SQL."
 
     if not sql_clean.startswith("select"):
-        return False, "Solo SELECT permitido"
+        return False, "Solo se permiten consultas SELECT."
+
+    if "--" in sql_clean or "/*" in sql_clean or "*/" in sql_clean:
+        return False, "No se permiten comentarios en la SQL."
+
+    if sql_clean.count(";") > 1:
+        return False, "No se permiten múltiples sentencias."
 
     forbidden = [
         "insert", "update", "delete", "drop", "alter",
-        "truncate", "pragma", "attach", "detach"
+        "truncate", "pragma", "attach", "detach", "replace",
+        "create", "vacuum"
     ]
 
     for word in forbidden:
         if re.search(rf"\b{word}\b", sql_clean):
-            return False, f"Operación prohibida: {word}"
+            return False, f"Operación no permitida detectada: {word}"
 
-    if "tickets" not in sql_clean and "users" not in sql_clean:
-        return False, "Tablas no permitidas"
+    allowed_tables = ["tickets", "users"]
+    if not any(table in sql_clean for table in allowed_tables):
+        return False, "La consulta no usa tablas permitidas."
 
     return True, None
 
