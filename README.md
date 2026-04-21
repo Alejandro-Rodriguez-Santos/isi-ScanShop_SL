@@ -68,3 +68,10 @@ Desde la raíz del proyecto, ejecuta:
 
 ```bash
 docker compose up --build
+
+#### Arranque seguro
+docker compose down -v --remove-orphans
+rm -rf runtime
+rm -f config.ini
+docker system prune -f
+docker compose up --build
