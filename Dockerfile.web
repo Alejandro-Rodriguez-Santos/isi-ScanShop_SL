@@ -1,0 +1,20 @@
+FROM python:3.12-slim
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    curl \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY Web/requirements-web.txt Web/requirements-web.txt
+RUN pip install --upgrade pip && pip install -r Web/requirements-web.txt
+
+COPY . .
+
+RUN chmod +x /app/docker/bootstrap.sh
+ENTRYPOINT ["/app/docker/bootstrap.sh"]
+CMD ["python", "Web/app.py"]

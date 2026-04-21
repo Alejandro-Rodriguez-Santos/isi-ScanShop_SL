@@ -1,0 +1,35 @@
+services:
+  ocr:
+    build:
+      context: .
+      dockerfile: Dockerfile.ocr
+    container_name: scanshop-ocr
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./runtime:/app-data
+    restart: unless-stopped
+
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.web
+    container_name: scanshop-web
+    depends_on:
+      - ocr
+    ports:
+      - "5001:5001"
+    volumes:
+      - ./runtime:/app-data
+    restart: unless-stopped
+
+  bot:
+    build:
+      context: .
+      dockerfile: Dockerfile.bot
+    container_name: scanshop-bot
+    depends_on:
+      - ocr
+    volumes:
+      - ./runtime:/app-data
+    restart: unless-stopped
