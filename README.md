@@ -53,3 +53,18 @@ make clean
 
 ### Anotaciones adicionales
 Al hacer make setup, se descarga todo el OCR, por lo tanto la duración de la descarga no es instantánea y es normal que descarga se demora unos minutos.
+
+---
+
+## Guía de Usuario / Cómo Usarlo
+
+### Ejecución recomendada con Docker
+
+El proyecto está preparado para ejecutarse mediante Docker, lo que permite levantar todos los servicios sin necesidad de instalar dependencias manualmente en el sistema.
+
+#### Primera ejecución
+
+Desde la raíz del proyecto, ejecuta:
+
+```bash
+docker compose up --build
