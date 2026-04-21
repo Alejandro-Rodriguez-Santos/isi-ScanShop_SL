@@ -79,4 +79,4 @@ def process_ocr():
 if __name__ == "__main__":
     host = config.get("backend", "host", fallback="0.0.0.0")
     port = config.getint("backend", "port", fallback=5000)
-    app.run(host=host, port=port, debug=True)
+    app.run(host=host, port=port, debug=False)

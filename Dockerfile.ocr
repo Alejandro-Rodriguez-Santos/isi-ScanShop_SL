@@ -1,25 +1,19 @@
 FROM python:3.12-slim
 
-ENV PYTHONDONTWRITEBYTECODE=1 \
-    PYTHONUNBUFFERED=1 \
-    PIP_NO_CACHE_DIR=1 \
-    OCR_USE_GPU=false
-
 WORKDIR /app
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential \
-    curl \
-    libglib2.0-0 \
+RUN apt-get update && apt-get install -y \
     libgl1 \
-    libgomp1 \
-    && rm -rf /var/lib/apt/lists/*
+    libglib2.0-0 \
+    curl \
+ && rm -rf /var/lib/apt/lists/*
 
-COPY Backend/requirements-ocr.txt Backend/requirements-ocr.txt
-RUN pip install --upgrade pip && pip install -r Backend/requirements-ocr.txt
+COPY Backend/requirements-ocr.txt /tmp/requirements-ocr.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r /tmp/requirements-ocr.txt
 
-COPY . .
+COPY . /app
 
-RUN chmod +x /app/docker/bootstrap.sh
-ENTRYPOINT ["/app/docker/bootstrap.sh"]
-CMD ["python", "Backend/OCR.py"]
+EXPOSE 5000
+
+CMD ["/bin/sh", "-c", "/app/docker/bootstrap.sh && cd /app/Backend && python -u OCR.py"]

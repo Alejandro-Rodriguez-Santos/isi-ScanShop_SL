@@ -7,7 +7,7 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - ./runtime:/app-data
+      - ./runtime:/app/runtime
     restart: unless-stopped
 
   web:
@@ -15,12 +15,12 @@ services:
       context: .
       dockerfile: Dockerfile.web
     container_name: scanshop-web
-    depends_on:
-      - ocr
     ports:
       - "5001:5001"
     volumes:
-      - ./runtime:/app-data
+      - ./runtime:/app/runtime
+    depends_on:
+      - ocr
     restart: unless-stopped
 
   bot:
@@ -28,8 +28,8 @@ services:
       context: .
       dockerfile: Dockerfile.bot
     container_name: scanshop-bot
+    volumes:
+      - ./runtime:/app/runtime
     depends_on:
       - ocr
-    volumes:
-      - ./runtime:/app-data
     restart: unless-stopped
