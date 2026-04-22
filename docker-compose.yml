@@ -4,10 +4,11 @@ services:
       context: .
       dockerfile: Dockerfile.ocr
     container_name: scanshop-ocr
+    env_file: .env
     ports:
       - "5000:5000"
     volumes:
-      - ./runtime:/app/runtime
+      - runtime_data:/app/runtime
     restart: unless-stopped
 
   web:
@@ -15,10 +16,11 @@ services:
       context: .
       dockerfile: Dockerfile.web
     container_name: scanshop-web
+    env_file: .env
     ports:
       - "5001:5001"
     volumes:
-      - ./runtime:/app/runtime
+      - runtime_data:/app/runtime
     depends_on:
       - ocr
     restart: unless-stopped
@@ -28,8 +30,12 @@ services:
       context: .
       dockerfile: Dockerfile.bot
     container_name: scanshop-bot
+    env_file: .env
     volumes:
-      - ./runtime:/app/runtime
+      - runtime_data:/app/runtime
     depends_on:
       - ocr
     restart: unless-stopped
+
+volumes:
+  runtime_data:

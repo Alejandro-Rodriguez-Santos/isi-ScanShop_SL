@@ -6,13 +6,20 @@ RUN apt-get update && apt-get install -y \
     libgl1 \
     libglib2.0-0 \
     curl \
- && rm -rf /var/lib/apt/lists/*
+ && rm -rf /var/lib/apt/lists/* \
+ && addgroup --gid 1000 appgroup \
+ && adduser --uid 1000 --gid 1000 --disabled-password --gecos "" appuser
 
 COPY Backend/requirements-ocr.txt /tmp/requirements-ocr.txt
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r /tmp/requirements-ocr.txt
+RUN pip install --no-cache-dir --upgrade pip \
+ && pip install --no-cache-dir -r /tmp/requirements-ocr.txt
 
-COPY . /app
+COPY --chown=appuser:appgroup . /app
+COPY --chown=appuser:appgroup config.ini.example /app/config.ini
+
+RUN mkdir -p /app/runtime && chown appuser:appgroup /app/runtime
+
+USER appuser
 
 EXPOSE 5000
 

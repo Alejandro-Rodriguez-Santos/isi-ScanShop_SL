@@ -56,22 +56,43 @@ Al hacer make setup, se descarga todo el OCR, por lo tanto la duración de la de
 
 ---
 
-## Guía de Usuario / Cómo Usarlo
-
 ### Ejecución recomendada con Docker
 
 El proyecto está preparado para ejecutarse mediante Docker, lo que permite levantar todos los servicios sin necesidad de instalar dependencias manualmente en el sistema.
 
+**Requisito:** Tener instalado [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/Mac) o [Docker Engine](https://docs.docker.com/engine/install/) (Linux).
+
 #### Primera ejecución
 
-Desde la raíz del proyecto, ejecuta:
+```bash
+git clone <url-del-repo>
+cd isi-ScanShop_SL
+cp .env.example .env
+```
+
+Abre `.env` y rellena tus API keys:
+
+```ini
+TELEGRAM_TOKEN=tu_token_aqui
+LLM_PROVIDER=openai
+LLM_API_KEY=tu_api_key_aqui
+LLM_MODEL=gpt-4o
+
+#No tocar estas dos líneas
+DB_PATH=/app/runtime/scanshop.db
+OCR_API_URL=http://ocr:5000/ocr
+```
 
 ```bash
 docker compose up --build
+```
 
-#### Arranque seguro
-docker compose down -v --remove-orphans
-rm -rf runtime
-rm -f config.ini
-docker system prune -f
+La primera vez tarda unos minutos descargando los modelos de OCR. Cuando veas `EasyOCR reader ready!` en los logs, todo está listo en:
+- Web → http://localhost:5001
+- OCR → http://localhost:5000
+
+#### Arranque limpio (si algo falla)
+```bash
+docker compose down -v
 docker compose up --build
+```

@@ -16,9 +16,10 @@ from telegram.ext import (
 from db import init_db, save_user, save_ticket
 from geolocation import extract_city_country_from_photo
 
+# DESPUÉS
 config = configparser.ConfigParser()
-config.read(os.path.join(os.path.dirname(__file__), "..", "config.ini"))
-load_dotenv(os.path.expanduser(config["paths"]["env_path"]))
+config.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.ini"))
+load_dotenv(os.path.expanduser(config.get("paths", "env_path", fallback="/app/runtime/.env")))
 TELEGRAM_TOKEN = os.getenv("TELEGRAM_TOKEN")
 OCR_API_URL = os.getenv("OCR_API_URL")
 

@@ -1,13 +1,13 @@
 #!/usr/bin/env sh
 set -eu
-ENV_FILE=/app-data/.env
-TOKEN=$(awk -F= '/^TELEGRAM_TOKEN=/{print substr($0,index($0,$2))}' "$ENV_FILE" 2>/dev/null || true)
-case "$TOKEN" in
+
+# Las env vars ya están inyectadas por Docker — no hay que parsear ningún archivo
+case "${TELEGRAM_TOKEN:-}" in
   ''|your_telegram_token_here|tu_token_de_telegram)
-    echo "[bot] TELEGRAM_TOKEN not configured. Bot service disabled."
+    echo "[bot] TELEGRAM_TOKEN no configurado. Servicio de bot desactivado."
     tail -f /dev/null
     ;;
   *)
-    exec python Bot/bot.py
+    exec python bot.py
     ;;
 esac

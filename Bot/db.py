@@ -4,8 +4,8 @@ import datetime
 import configparser
 
 config = configparser.ConfigParser()
-config.read(os.path.join(os.path.dirname(__file__), "..", "config.ini"))
-DB_NAME = os.path.expanduser(config["paths"]["db_path"])
+config.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.ini"))
+DB_NAME = os.path.expanduser(config.get("paths", "db_path", fallback="/app/runtime/scanshop.db"))
 
 def init_db():
     conn = sqlite3.connect(DB_NAME)

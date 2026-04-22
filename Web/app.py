@@ -9,11 +9,10 @@ from dotenv import load_dotenv
 
 # --- CONFIG ---
 config = configparser.ConfigParser()
-config.read(os.path.join(os.path.dirname(__file__), "..", "config.ini"))
+config.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.ini"))
 
-load_dotenv(os.path.expanduser(config["paths"]["env_path"]))
-DB_PATH = os.path.expanduser(config["paths"]["db_path"])
-
+load_dotenv(os.path.expanduser(config.get("paths", "env_path", fallback="/app/runtime/.env")))
+DB_PATH = os.path.expanduser(config.get("paths", "db_path", fallback="/app/runtime/scanshop.db"))
 app = Flask(__name__)
 
 
