@@ -258,7 +258,7 @@ def index():
     if not os.path.exists(DB_PATH):
         return render_template(
             'index.html',
-            error="No hay base de datos",
+            error="No se ha encontrado la base de datos.",
             tickets=[],
             filters={},
             custom_result=None,
@@ -267,22 +267,69 @@ def index():
             generated_sql=""
         )
 
-    query = """
-        SELECT t.id, t.total_amount, t.currency, t.ticket_date,
-               t.vendor, t.city, t.country, u.first_name
+    date_filter = request.args.get('date_filter', 'all')
+    min_price = request.args.get('min_price', '')
+    max_price = request.args.get('max_price', '')
+    sort_by = request.args.get('sort_by', 'date_desc')
+
+    query = '''
+        SELECT t.id, t.total_amount, t.currency, t.ticket_date, t.vendor, t.city, t.country, u.first_name, u.telegram_user_id
         FROM tickets t
         LEFT JOIN users u ON t.user_id = u.id
-        ORDER BY t.ticket_date DESC
-    """
+        WHERE 1=1
+    '''
+    params = []
+
+    try:
+        if date_filter == 'this_week':
+            query += " AND t.ticket_date >= date('now', '-7 days')"
+        elif date_filter == 'this_month':
+            query += " AND t.ticket_date >= date('now', 'start of month')"
+        elif date_filter == 'this_year':
+            query += " AND t.ticket_date >= date('now', 'start of year')"
+    except Exception:
+        pass
+
+    if min_price:
+        try:
+            query += " AND t.total_amount >= ?"
+            params.append(float(min_price))
+        except ValueError:
+            pass
+    if max_price:
+        try:
+            query += " AND t.total_amount <= ?"
+            params.append(float(max_price))
+        except ValueError:
+            pass
+
+    if sort_by == 'price_desc':
+        query += " ORDER BY t.total_amount DESC"
+    elif sort_by == 'price_asc':
+        query += " ORDER BY t.total_amount ASC"
+    elif sort_by == 'date_asc':
+        query += " ORDER BY t.ticket_date ASC"
+    else:
+        query += " ORDER BY t.ticket_date DESC"
 
     conn = get_db_connection()
-    tickets = conn.execute(query).fetchall()
+    try:
+        tickets = conn.execute(query, params).fetchall()
+    except sqlite3.OperationalError:
+        tickets = []
     conn.close()
+
+    filters = {
+        'date_filter': date_filter,
+        'min_price': min_price,
+        'max_price': max_price,
+        'sort_by': sort_by
+    }
 
     return render_template(
         'index.html',
         tickets=tickets,
-        filters={},
+        filters=filters,
         custom_result=None,
         custom_columns=[],
         custom_query="",
@@ -294,6 +341,18 @@ def index():
 @app.route('/consulta-personalizada', methods=['POST'])
 def consulta_personalizada():
     consulta = request.form.get('consulta_personalizada', '').strip()
+
+    date_filter = request.args.get('date_filter', 'all')
+    min_price = request.args.get('min_price', '')
+    max_price = request.args.get('max_price', '')
+    sort_by = request.args.get('sort_by', 'date_desc')
+
+    filters = {
+        'date_filter': date_filter,
+        'min_price': min_price,
+        'max_price': max_price,
+        'sort_by': sort_by
+    }
 
     conn = get_db_connection()
     tickets = conn.execute("""
@@ -310,7 +369,7 @@ def consulta_personalizada():
             'index.html',
             error="Escribe una consulta",
             tickets=tickets,
-            filters={},
+            filters=filters,
             custom_result=None,
             custom_columns=[],
             custom_query="",
@@ -326,7 +385,7 @@ def consulta_personalizada():
                 'index.html',
                 error=err,
                 tickets=tickets,
-                filters={},
+                filters=filters,
                 custom_result=None,
                 custom_columns=[],
                 custom_query=consulta,
@@ -338,7 +397,7 @@ def consulta_personalizada():
         return render_template(
             'index.html',
             tickets=tickets,
-            filters={},
+            filters=filters,
             custom_result=rows,
             custom_columns=columns,
             custom_query=consulta,
@@ -351,12 +410,37 @@ def consulta_personalizada():
             'index.html',
             error=str(e),
             tickets=tickets,
-            filters={},
+            filters=filters,
             custom_result=None,
             custom_columns=[],
             custom_query=consulta,
             generated_sql=""
         )
+
+
+@app.route('/consulta-personalizada', methods=['GET'])
+def consulta_personalizada_get():
+    date_filter = request.args.get('date_filter', 'all')
+    min_price = request.args.get('min_price', '')
+    max_price = request.args.get('max_price', '')
+    sort_by = request.args.get('sort_by', 'date_desc')
+
+    filters = {
+        'date_filter': date_filter,
+        'min_price': min_price,
+        'max_price': max_price,
+        'sort_by': sort_by
+    }
+
+    return render_template(
+        'index.html',
+        tickets=[],
+        filters=filters,
+        custom_result=None,
+        custom_columns=[],
+        custom_query="",
+        generated_sql=""
+    )
 
 
 # --- DETALLE ---
