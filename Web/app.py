@@ -119,14 +119,30 @@ def call_gemini(prompt: str, api_key: str, base_url: str, model: str) -> str:
         }
     }
 
-    response = requests.post(url, headers=headers, json=payload, timeout=30)
+    try:
+        response = requests.post(url, headers=headers, json=payload, timeout=30)
+    except requests.exceptions.RequestException as exc:
+        raise ValueError("No se ha podido conectar con Gemini. Revisa tu conexión o inténtalo de nuevo.") from exc
+
+    if response.status_code == 503:
+        raise ValueError("Gemini está temporalmente no disponible. Inténtalo de nuevo en unos minutos.")
+
+    if response.status_code == 429:
+        raise ValueError("Has superado el límite de uso de Gemini. Espera un poco o revisa tu cuota.")
+
+    if response.status_code == 404:
+        raise ValueError("El modelo de Gemini configurado no existe o no está disponible para tu API key. Revisa el nombre del modelo y tu acceso.")
+
+    if response.status_code == 400:
+        raise ValueError("Gemini ha rechazado la petición. Revisa el modelo, la API key o el formato de la solicitud.")
+
     response.raise_for_status()
     data = response.json()
 
     try:
         content = data["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as exc:
-        raise ValueError(f"Respuesta inesperada de Gemini: {data}") from exc
+        raise ValueError("Gemini devolvió una respuesta inesperada.") from exc
 
     return extract_sql_from_text(content)
 
