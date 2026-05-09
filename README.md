@@ -35,21 +35,16 @@ Abre `.env` y rellena tus API keys:
 
 ```ini
 TELEGRAM_TOKEN=tu_token_aqui
-LLM_PROVIDER=openai           # opcional, dejar vacío si no se usa IA
+LLM_PROVIDER=openai           # opcional
 LLM_API_KEY=tu_api_key_aqui   # opcional
 LLM_MODEL=gpt-4o
 ```
 
 ```bash
-make setup
+make run-all
 ```
 
-La primera vez tarda unos minutos descargando los modelos de OCR,
-```bash
-make run
-```
-
-Arranca los docker, de manera que cuando veas `EasyOCR reader ready!` en los logs, todo está listo en:
+La primera vez tarda unos minutos descargando los modelos de OCR. Cuando veas `EasyOCR reader ready!` en los logs, todo está listo en:
 
 - Web → http://localhost:5001
 - OCR → http://localhost:5000
@@ -72,7 +67,23 @@ También se ofrece un sistema de peticiones en lenguaje natural, que sera proces
 
 ---
 ### Limpieza
-Para eliminar contenedores, imágenes y volúmenes Docker (dejando solo el código fuente):
+Para eliminar contenedores e imágenes Docker (los datos en `runtime/` se conservan):
 ```bash
 make clean
 ```
+
+### Base de datos
+La base de datos SQLite está en `runtime/scanshop.db` y puedes manipularla directamente:
+
+```bash
+# Inspeccionar datos
+sqlite3 runtime/scanshop.db "SELECT * FROM tickets;"
+
+# Crear backup
+make db-backup
+
+# Restaurar una DB existente
+make db-restore FILE=ruta/a/tu.db
+```
+
+Si pones tu propia DB en `runtime/scanshop.db` antes de arrancar, Docker la usará automáticamente.

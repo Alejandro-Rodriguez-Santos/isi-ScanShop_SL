@@ -8,7 +8,7 @@ services:
     ports:
       - "5000:5000"
     volumes:
-      - runtime_data:/app/runtime
+      - ./runtime:/app/runtime
     restart: unless-stopped
 
   web:
@@ -20,7 +20,7 @@ services:
     ports:
       - "5001:5001"
     volumes:
-      - runtime_data:/app/runtime
+      - ./runtime:/app/runtime
     depends_on:
       - ocr
     restart: unless-stopped
@@ -32,10 +32,7 @@ services:
     container_name: scanshop-bot
     env_file: .env
     volumes:
-      - runtime_data:/app/runtime
+      - ./runtime:/app/runtime
     depends_on:
       - ocr
     restart: unless-stopped
-
-volumes:
-  runtime_data:

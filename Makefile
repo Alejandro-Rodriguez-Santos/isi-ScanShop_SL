@@ -1,11 +1,13 @@
-.PHONY: help setup test run-all clean
+.PHONY: help setup test run-all clean db-backup db-restore
 
 help:
 	@echo "Objetivos disponibles:"
-	@echo "  setup   - Construye las imágenes Docker"
-	@echo "  test    - Ejecuta los tests de la API OCR"
-	@echo "  run-all - Construye y levanta todos los servicios con Docker"
-	@echo "  clean   - Elimina contenedores, imágenes y volúmenes Docker (deja solo el código fuente)"
+	@echo "  setup      - Construye las imágenes Docker"
+	@echo "  test       - Ejecuta los tests de la API OCR"
+	@echo "  run-all    - Construye y levanta todos los servicios con Docker"
+	@echo "  clean      - Elimina contenedores e imágenes Docker (runtime/ intacto)"
+	@echo "  db-backup  - Crea un backup de la base de datos en runtime/"
+	@echo "  db-restore - Restaura un archivo .db a runtime/scanshop.db (FILE=ruta)"
 
 setup:
 	docker compose build
@@ -18,5 +20,15 @@ run:
 	docker compose up
 
 clean:
-	docker compose down -v --rmi all --remove-orphans
-	@echo "=== Docker cleanup completado. El código fuente permanece intacto. ==="
+	docker compose down --rmi all --remove-orphans
+	@echo "=== Docker cleanup completado. El código fuente y runtime/ permanecen intactos. ==="
+
+db-backup:
+	@mkdir -p runtime/backups
+	cp runtime/scanshop.db runtime/backups/scanshop.backup.$(shell date +%Y%m%d_%H%M%S).db
+	@echo "=== Backup creado en runtime/backups/ ==="
+
+db-restore:
+	@if [ -z "$(FILE)" ]; then echo "Usa: make db-restore FILE=ruta/a/tu.db"; exit 1; fi
+	cp $(FILE) runtime/scanshop.db
+	@echo "=== Base de datos restaurada desde $(FILE) ==="

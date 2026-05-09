@@ -4,7 +4,6 @@ set -eu
 RUNTIME_DIR="/app/runtime"
 ENV_FILE="${RUNTIME_DIR}/.env"
 DB_FILE="${RUNTIME_DIR}/scanshop.db"
-TEST_DB_FILE="/app/Bot/test_scanshop.db"
 
 mkdir -p "${RUNTIME_DIR}"
 
@@ -20,14 +19,10 @@ LLM_BASE_URL=${LLM_BASE_URL:-}
 LLM_MODEL=${LLM_MODEL:-}
 EOF
 
-# Base de datos: solo crear si no existe (el volumen es persistente)
+# Base de datos: crear esquema si no existe (el volumen es persistente)
 if [ ! -f "${DB_FILE}" ]; then
-  if [ -f "${TEST_DB_FILE}" ]; then
-    cp "${TEST_DB_FILE}" "${DB_FILE}"
-    echo "[bootstrap] BD de prueba copiada desde test_scanshop.db"
-  else
-    echo "[bootstrap] Creando BD vacía con esquema base..."
-    python - <<'PY'
+  echo "[bootstrap] Creando BD vacía con esquema base..."
+  python - <<'PY'
 import sqlite3
 
 conn = sqlite3.connect("/app/runtime/scanshop.db")
@@ -60,15 +55,8 @@ CREATE TABLE IF NOT EXISTS tickets (
 )
 """)
 
-cur.execute("INSERT INTO users (telegram_user_id, username, first_name) VALUES ('1','juan','Juan')")
-cur.execute("""
-INSERT INTO tickets (user_id, total_amount, currency, ticket_date, vendor, city, country)
-VALUES (1, 79.0, 'EUR', '2024-01-25', 'Repsol', 'Madrid', 'España')
-""")
-
 conn.commit()
 conn.close()
 print("[bootstrap] BD creada correctamente.")
 PY
-  fi
 fi
