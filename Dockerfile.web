@@ -14,10 +14,10 @@ RUN pip install --no-cache-dir --upgrade pip \
 COPY --chown=appuser:appgroup . /app
 COPY --chown=appuser:appgroup config.ini.example /app/config.ini
 
-RUN mkdir -p /app/runtime && chown appuser:appgroup /app/runtime
+RUN mkdir -p /data && chown appuser:appgroup /data
 
 USER appuser
 
 EXPOSE 5001
 
-CMD ["/bin/sh", "-c", "/app/docker/bootstrap.sh && cd /app/Web && python -u app.py"]
+CMD ["/app/docker/bootstrap.sh", "sh", "-c", "cd /app/Web && python -u app.py"]

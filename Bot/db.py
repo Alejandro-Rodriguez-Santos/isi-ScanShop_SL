@@ -1,14 +1,12 @@
 import os
 import sqlite3
 import datetime
-import configparser
 
-config = configparser.ConfigParser()
-config.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.ini"))
-DB_NAME = os.path.expanduser(config.get("paths", "db_path", fallback="/app/runtime/scanshop.db"))
+DB_NAME = os.environ.get("DB_PATH", "/data/scanshop.db")
 
 def init_db():
     conn = sqlite3.connect(DB_NAME)
+    conn.execute("PRAGMA journal_mode=WAL;")
     cursor = conn.cursor()
     
     # Create users table

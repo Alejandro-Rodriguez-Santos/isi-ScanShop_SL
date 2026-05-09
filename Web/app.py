@@ -2,17 +2,10 @@ import os
 import re
 import json
 import sqlite3
-import configparser
 import requests
 from flask import Flask, render_template, Response, request
-from dotenv import load_dotenv
 
-# --- CONFIG ---
-config = configparser.ConfigParser()
-config.read(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "config.ini"))
-
-load_dotenv(os.path.expanduser(config.get("paths", "env_path", fallback="/app/runtime/.env")))
-DB_PATH = os.path.expanduser(config.get("paths", "db_path", fallback="/app/runtime/scanshop.db"))
+DB_PATH = os.environ.get("DB_PATH", "/data/scanshop.db")
 app = Flask(__name__)
 
 
@@ -20,6 +13,7 @@ app = Flask(__name__)
 def get_db_connection():
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL;")
     return conn
 
 

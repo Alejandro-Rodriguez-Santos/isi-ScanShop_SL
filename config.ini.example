@@ -1,6 +1,5 @@
 [paths]
-env_path = /app/runtime/.env
-db_path = /app/runtime/scanshop.db
+db_path = /data/scanshop.db
 
 [backend]
 host = 0.0.0.0

@@ -4,11 +4,14 @@ services:
       context: .
       dockerfile: Dockerfile.ocr
     container_name: scanshop-ocr
-    env_file: .env
+    env_file:
+      - .env
     ports:
-      - "5000:5000"
+      - "${OCR_PORT:-5000}:5000"
     volumes:
-      - ./runtime:/app/runtime
+      - scanshop_data:/data
+    environment:
+      DB_PATH: "${DB_PATH:-/data/scanshop.db}"
     restart: unless-stopped
 
   web:
@@ -16,11 +19,14 @@ services:
       context: .
       dockerfile: Dockerfile.web
     container_name: scanshop-web
-    env_file: .env
+    env_file:
+      - .env
     ports:
-      - "5001:5001"
+      - "${WEB_PORT:-5001}:5001"
     volumes:
-      - ./runtime:/app/runtime
+      - scanshop_data:/data
+    environment:
+      DB_PATH: "${DB_PATH:-/data/scanshop.db}"
     depends_on:
       - ocr
     restart: unless-stopped
@@ -30,9 +36,15 @@ services:
       context: .
       dockerfile: Dockerfile.bot
     container_name: scanshop-bot
-    env_file: .env
+    env_file:
+      - .env
     volumes:
-      - ./runtime:/app/runtime
+      - scanshop_data:/data
+    environment:
+      DB_PATH: "${DB_PATH:-/data/scanshop.db}"
     depends_on:
       - ocr
     restart: unless-stopped
+
+volumes:
+  scanshop_data:
