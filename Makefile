@@ -12,7 +12,7 @@ setup:
 
 test:
 	@echo "\n=== Ejecutando tests unitarios en Docker ==="
-	docker compose run --rm ocr python -m pytest /app/Backend/test_ocr.py /app/Backend/test_api.py
+	docker compose run --rm ocr python -m pytest /app/Backend/test_ocr.py /app/Backend/test_api.py -v -s --tb=long --log-cli-level=INFO
 
 run:
 	docker compose up
