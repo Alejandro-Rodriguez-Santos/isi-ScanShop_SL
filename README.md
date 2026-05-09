@@ -73,7 +73,7 @@ También se ofrece un sistema de peticiones en lenguaje natural (si configuraste
 ## Makefile
 
 | Target | Descripción |
-|---|---|---|
+|---|---|
 | `make setup` | Construye las imágenes Docker |
 | `make run` | Levanta los servicios sin rebuild |
 | `make run-all` | Construye (si hace falta) y levanta todos los servicios |
