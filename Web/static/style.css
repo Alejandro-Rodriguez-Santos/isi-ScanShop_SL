@@ -394,3 +394,23 @@ ul li strong {
     padding: 0.8rem;
     border-bottom: 1px solid rgba(255,255,255,0.1);
 }
+
+.custom-results {
+    margin-top: 1.5rem;
+}
+
+.custom-ticket-grid {
+    margin-top: 1rem;
+}
+
+.custom-results .ticket-card {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid var(--glass-border);
+}
+
+.custom-results .ticket-card:hover {
+    transform: translateY(-5px);
+    background: rgba(255,255,255,0.08);
+    box-shadow: 0 10px 25px -5px rgba(59, 130, 246, 0.3);
+    border-color: rgba(59, 130, 246, 0.5);
+}
