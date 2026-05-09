@@ -45,7 +45,10 @@ make setup      # Construye las imágenes Docker
 make run-all    # Arranca todos los servicios
 ```
 
-La primera vez tarda unos minutos descargando los modelos de OCR. Cuando veas `EasyOCR reader ready!` en los logs, todo está listo en:
+> [!NOTE]
+> En caso de no tener una BD en `runtime/`, se creara una automáticamente vacía para poder empezar a poner datos
+
+La primera vez tarda unos minutos descargando los modelos de OCR. Finalmente todo está listo en:
 
 - Web → http://localhost:5001
 - OCR → http://localhost:5000
