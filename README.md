@@ -20,6 +20,7 @@ Además, incluye un **Dashboard Web** en el que podrás visualizar la totalidad 
 3. **Web Dashboard (`Web/`)**: Una aplicación nativa desarrollada bajo Jinja2 capaz de comunicarse activamente con la base de datos para pintar el listado global de tickets extraídos.
 
 ---
+
 ## Quickstart (Docker)
 
 > **Requisito:** Tener instalado [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows/Mac) o [Docker Engine](https://docs.docker.com/engine/install/) (Linux).
@@ -28,10 +29,9 @@ Además, incluye un **Dashboard Web** en el que podrás visualizar la totalidad 
 git clone <url-del-repo>
 cd isi-ScanShop_SL
 cp .env.example .env
-make setup
 ```
 
-Abre `.env` y rellena tus API keys:
+Abre `.env` y rellena tu token de Telegram (y opcionalmente las claves de IA):
 
 ```ini
 TELEGRAM_TOKEN=tu_token_aqui
@@ -41,7 +41,8 @@ LLM_MODEL=gpt-4o
 ```
 
 ```bash
-make run-all
+make setup      # Construye las imágenes Docker
+make run-all    # Arranca todos los servicios
 ```
 
 La primera vez tarda unos minutos descargando los modelos de OCR. Cuando veas `EasyOCR reader ready!` en los logs, todo está listo en:
@@ -49,41 +50,77 @@ La primera vez tarda unos minutos descargando los modelos de OCR. Cuando veas `E
 - Web → http://localhost:5001
 - OCR → http://localhost:5000
 
+---
+
+## Uso
+
 ### Paso 1: Digitaliza tus tickets con tu Teléfono
 1. Abre tu Telegram.
 2. Comienza un chat directo con tu Bot o pulsa `/start`.
 3. Haz una fotografía a un recibo físico y propónselo en el chat.
-   > **Pro-Tip de Geolocalización (EXIF):** La mayoría de las veces, Telegram borra y censura intencionalmente los datos del GPS de toda fotografía enviada en un chat para mantener la privacidad. Si deseas que ScanShop localice tu ticket automáticamente y establezca la Ciudad y País en la base de datos, envía la fotografía marcando la cruz inferior y especificando adjuntarla como **"Documento/Archivo"** en tu Teléfono u Ordenador (*Send as File*).
-
 4. El bot analizará el recibo. Te notificará de las detecciones numéricas por chat. Puedes alterar el país, la moneda o el precio presionando los **botones Inline**. Solo se enviarán al almacén local cuando pulses "Guardar Ticket".
 
 ### Paso 2: Panel de mandos y Filtros
 Con los servidores activos, la aplicación Web se sirve mediante tu propio ordenador. Dirígete a tu navegador habitual:
 **Visita [http://localhost:5001](http://localhost:5001)**
 
-Aquí podrás recuperar el histórico gráfico de cada ticket junto a sus metadatos sin compresión, aplicando filtros como *Búsquedas Este Año*, u ordenanzas *Asignando Mayor a Menor coste*.
+Aquí podrás recuperar el histórico gráfico de cada ticket junto a sus metadatos, aplicando filtros como *Búsquedas Este Año*, u ordenanzas *Asignando Mayor a Menor coste*.
 
-También se ofrece un sistema de peticiones en lenguaje natural, que sera procesado por IA para realizar en la base de datos consultas mas complejas que las predefinidas, transformando una petición en lenguaje natural en una consulta SQL.
+También se ofrece un sistema de peticiones en lenguaje natural (si configuraste `LLM_*`), procesado por IA para realizar consultas SQL dinámicas.
 
 ---
-### Limpieza
+
+## Makefile
+
+| Target | Descripción |
+|---|---|---|
+| `make setup` | Construye las imágenes Docker |
+| `make run` | Levanta los servicios sin rebuild |
+| `make run-all` | Construye (si hace falta) y levanta todos los servicios |
+| `make test` | Ejecuta tests unitarios dentro del contenedor OCR |
+| `make clean` | Elimina contenedores e imágenes Docker (`runtime/` intacto) |
+| `make db-backup` | Crea un backup de la DB en `runtime/backups/` |
+| `make db-restore FILE=ruta` | Restaura un archivo `.db` a `runtime/scanshop.db` |
+
+---
+
+## Base de Datos
+
+La base de datos SQLite está montada directamente desde tu sistema de archivos en `runtime/scanshop.db`.
+
+| Archivo | Contenido |
+|---|---|
+| `runtime/scanshop.db` | Base de datos SQLite con tickets y usuarios |
+| `runtime/.env` | Variables de entorno copiadas desde el contenedor (se regenera sola) |
+
+Puedes manipularla directamente sin necesidad de comandos Docker especiales:
+
+```bash
+# Inspeccionar tickets
+sqlite3 runtime/scanshop.db "SELECT * FROM tickets;"
+
+# Crear backup manual
+make db-backup
+
+# Restaurar una DB externa (de un colega, backup, etc.)
+make db-restore FILE=~/Descargas/mis_tickets.db
+```
+
+Si pones tu propia DB en `runtime/scanshop.db` antes de arrancar, Docker la usará directamente. Al arrancar, `bootstrap.sh` ve que ya existe y no la sobrescribe.
+
+---
+
+## Limpieza
+
 Para eliminar contenedores e imágenes Docker (los datos en `runtime/` se conservan):
+
 ```bash
 make clean
 ```
 
-### Base de datos
-La base de datos SQLite está en `runtime/scanshop.db` y puedes manipularla directamente:
+Para eliminar también la base de datos y empezar de cero:
 
 ```bash
-# Inspeccionar datos
-sqlite3 runtime/scanshop.db "SELECT * FROM tickets;"
-
-# Crear backup
-make db-backup
-
-# Restaurar una DB existente
-make db-restore FILE=ruta/a/tu.db
+rm runtime/scanshop.db
+make run-all   # bootstrap.sh creará una DB vacía nueva
 ```
-
-Si pones tu propia DB en `runtime/scanshop.db` antes de arrancar, Docker la usará automáticamente.
