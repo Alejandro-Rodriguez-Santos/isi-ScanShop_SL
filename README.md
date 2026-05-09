@@ -1,6 +1,5 @@
-# Sprint 2 Integración de Sistemas Informáticos
-# Integrantes: DENÍS ALBERCA GARCÍA, ALEJANDRO RODRÍGUEZ SANTOS, RAFAEL GARCÍA SÁNCHEZ
-
+# Sprint 3 Integración de Sistemas Informáticos
+- Integrantes: DENÍS ALBERCA GARCÍA, ALEJANDRO RODRÍGUEZ SANTOS, RAFAEL GARCÍA SÁNCHEZ
 
 # ScanShop: Asistente Inteligente de Gastos y OCR
 
