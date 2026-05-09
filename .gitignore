@@ -67,9 +67,6 @@ runtime/*
 *.sqlite
 *.sqlite3
 
-*.jpg
-*.jpeg
-*.png
 *.webp
 *.gif
 *.pdf

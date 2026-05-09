@@ -57,6 +57,7 @@ CREATE TABLE IF NOT EXISTS tickets (
 
 conn.commit()
 conn.close()
+os.chmod("/app/runtime/scanshop.db", 0o666)
 print("[bootstrap] BD creada correctamente.")
 PY
 fi
