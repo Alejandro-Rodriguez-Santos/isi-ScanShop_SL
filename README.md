@@ -3,11 +3,13 @@
 
 # ScanShop: Asistente Inteligente de Gastos y OCR
 
-![[./media/OCR.png]]
+![](./media/OCR.png)
+
 ScanShop es un sistema completo de gestión de gastos diseñado en torno a un **Bot interactivo de Telegram**. Su objetivo principal es recibir fotografías de tus recibos o tickets de compra, extraer automáticamente métricas vitales (fecha, importe total y comercio) usando un motor **OCR avanzado**, y almacenarlo todo en una base de datos local SQLite manteniendo siempre copias de las imágenes de respaldo.
 
 Además, incluye un **Dashboard Web** en el que podrás visualizar la totalidad de tus tickets documentados, ordenarlos y filtrar tus gastos históricos.
-![[./media/dashboard.png]]
+
+![](./media/dashboard.png)
 
 ---
 
