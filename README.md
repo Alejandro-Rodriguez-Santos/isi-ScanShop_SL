@@ -92,7 +92,7 @@ El sistema se compone de **tres contenedores Docker** que se comunican entre sí
 
 ```bash
 git clone <url-del-repo>
-cd isi-ScanShop_SL
+cd isi-ScanShop_SL/src
 ```
 
 ### 3.2 Crear el archivo `.env`
@@ -112,7 +112,7 @@ Sin este token el bot arranca pero se queda en pausa (`tail -f /dev/null`).
 ### 3.3 Construir las imágenes
 
 > [!NOTE]
-> Si quiere, puede realizar `make setup` y luego `make run` y el sistema arrancara automáticamente. Sin embargo para cualquier duda o modificación que se quiera realizar se aconseja mirar la guia. Si lo hace, salte hasta el apartado 6: [Uso del sistema](#6-uso-del-sistema)
+> Desde isi-ScanShop_SL/src, si quiere, puede realizar `make setup` y luego `make run` y el sistema arrancara automáticamente. Sin embargo para cualquier duda o modificación que se quiera realizar se aconseja mirar la guia. Si lo hace, salte hasta el apartado 6: [Uso del sistema](#6-uso-del-sistema)
 
 ```bash
 docker compose build
